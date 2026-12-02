@@ -1,7 +1,7 @@
 ﻿export const user = {
-  firstName: 'Karla Jhoana',
+  firstName: 'Karla',
   lastName: 'Chi Rodriguez',
-  email: 'karlitaChi@gmail.com',
+  email: 'karlitachi@gmail.com',
   password: '181107',
 }
 

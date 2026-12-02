@@ -1,6 +1,6 @@
 ﻿import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { saveStoredUser } from '../data/userStorage'
+import { demoUser, saveStoredUser } from '../data/userStorage'
 import { apiClient } from '../services/api'
 import logo from '../assets/logo.png'
 
@@ -108,6 +108,12 @@ export function LoginPage() {
               {loading ? 'Verificando...' : 'Iniciar Sesión'}
             </button>
           </form>
+
+          <p className="mt-4 text-center text-xs text-gray-400">
+            Datos de acceso: <span className="text-gray-300">{demoUser.email}</span>
+            {' · '}
+            <span className="text-gray-300">{demoUser.password}</span>
+          </p>
 
           {/* Links */}
           <div className="mt-8 space-y-4">

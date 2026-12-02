@@ -1,3 +1,5 @@
+import { user as demoUserData } from './mockData'
+
 export interface AppUser {
   id?: number
   firstName: string
@@ -5,6 +7,8 @@ export interface AppUser {
   email: string
   password: string
 }
+
+export const demoUser: AppUser = demoUserData
 
 const usersKey = 'sobreseguro-users-v1'
 const currentUserKey = 'sobreseguro-current-user'
@@ -51,6 +55,14 @@ function readUsers(): AppUser[] {
     if (legacyUser && !users.some(user => user.email === legacyUser.email)) {
       users.push(legacyUser)
     }
+  }
+  const demoUserIndex = users.findIndex(
+    user => user.email.toLowerCase() === demoUser.email.toLowerCase(),
+  )
+  if (demoUserIndex < 0) {
+    users.push(demoUser)
+  } else {
+    users[demoUserIndex] = { ...users[demoUserIndex], firstName: demoUser.firstName }
   }
   if (users.length > 0) writeUsers(users)
   return users

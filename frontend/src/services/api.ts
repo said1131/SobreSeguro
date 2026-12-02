@@ -1,4 +1,5 @@
 import {
+  demoUser,
   findStoredUser,
   getStoredUser,
   saveStoredUser,
@@ -36,6 +37,7 @@ interface DatosLocales {
   siguienteMovimientoId: number
   codigoRecuperacion: string | null
   expiraCodigo: number | null
+  demoDataVersion?: number
 }
 
 type ErrorRetiro = Error & {
@@ -45,9 +47,42 @@ type ErrorRetiro = Error & {
 }
 
 const DATA_KEY = 'sobreseguro-finanzas-v1'
+const DEMO_DATA_VERSION = 1
 
 function error(mensaje: string) {
   return new Error(mensaje)
+}
+
+function crearDatosDemostracion(): DatosLocales {
+  const fechaBloqueo = sumarMeses(new Date(), 3)
+  fechaBloqueo.setDate(fechaBloqueo.getDate() + 2)
+  const fechaHace = (dias: number) => {
+    const fecha = new Date()
+    fecha.setDate(fecha.getDate() - dias)
+    return fecha.toISOString()
+  }
+
+  return {
+    sobres: [
+      { id: 1, nombre: 'Ahorro', porcentaje: 10, saldo: 350, esAhorro: true, activo: true, esAutomatico: false, montoAutomatico: 0, frecuenciaAutomatica: 'mensual', fechaBloqueo: fechaBloqueo.toISOString(), tiempoBloqueoMeses: 3 },
+      { id: 2, nombre: 'Vivienda', porcentaje: 25, saldo: 875, esAhorro: false, activo: true, esAutomatico: false, montoAutomatico: 0, frecuenciaAutomatica: 'mensual', fechaBloqueo: null, tiempoBloqueoMeses: 0 },
+      { id: 3, nombre: 'Alimentación', porcentaje: 20, saldo: 700, esAhorro: false, activo: true, esAutomatico: false, montoAutomatico: 0, frecuenciaAutomatica: 'mensual', fechaBloqueo: null, tiempoBloqueoMeses: 0 },
+      { id: 4, nombre: 'Transporte', porcentaje: 15, saldo: 525, esAhorro: false, activo: true, esAutomatico: false, montoAutomatico: 0, frecuenciaAutomatica: 'mensual', fechaBloqueo: null, tiempoBloqueoMeses: 0 },
+      { id: 5, nombre: 'Servicios', porcentaje: 15, saldo: 525, esAhorro: false, activo: true, esAutomatico: false, montoAutomatico: 0, frecuenciaAutomatica: 'mensual', fechaBloqueo: null, tiempoBloqueoMeses: 0 },
+      { id: 6, nombre: 'Otros', porcentaje: 15, saldo: 445, esAhorro: false, activo: true, esAutomatico: false, montoAutomatico: 0, frecuenciaAutomatica: 'mensual', fechaBloqueo: null, tiempoBloqueoMeses: 0 },
+    ],
+    movimientos: [
+      { id: 1, tipo: 'Ingreso', monto: 1500, concepto: 'Ingreso - Sueldo', fecha: fechaHace(9), sobreId: null, sobreNombre: null },
+      { id: 2, tipo: 'Ingreso', monto: 1000, concepto: 'Ingreso - Transferencia', fecha: fechaHace(5), sobreId: null, sobreNombre: null },
+      { id: 3, tipo: 'Ingreso', monto: 1000, concepto: 'Ingreso - Sueldo', fecha: fechaHace(2), sobreId: null, sobreNombre: null },
+      { id: 4, tipo: 'Retiro', monto: 80, concepto: 'Retiro de Otros', fecha: fechaHace(1), sobreId: 6, sobreNombre: 'Otros' },
+    ],
+    siguienteSobreId: 7,
+    siguienteMovimientoId: 5,
+    codigoRecuperacion: null,
+    expiraCodigo: null,
+    demoDataVersion: DEMO_DATA_VERSION,
+  }
 }
 
 function emailActual() {
@@ -60,13 +95,26 @@ function emailActual() {
 
 function leerDatos(email = emailActual()): DatosLocales {
   const key = `${DATA_KEY}:${encodeURIComponent(email)}`
+  const esUsuarioDemo = email.trim().toLowerCase() === demoUser.email.toLowerCase()
   const stored = localStorage.getItem(key)
   if (stored) {
     try {
-      return JSON.parse(stored) as DatosLocales
+      const datos = JSON.parse(stored) as DatosLocales
+      if (esUsuarioDemo && datos.demoDataVersion !== DEMO_DATA_VERSION) {
+        const datosDemo = crearDatosDemostracion()
+        guardarDatos(datosDemo, email)
+        return datosDemo
+      }
+      return datos
     } catch {
       throw error('Los datos locales están dañados y no se pudieron leer.')
     }
+  }
+
+  if (esUsuarioDemo) {
+    const datosDemo = crearDatosDemostracion()
+    guardarDatos(datosDemo, email)
+    return datosDemo
   }
 
   const now = new Date().toISOString()
