@@ -22,7 +22,7 @@ export function Sidebar() {
         <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full border border-white text-4xl">
           👤
         </div>
-        <p>{sidebarUser.firstName.split(' ')[0]}</p>
+        <p>{sidebarUser?.firstName.split(' ')[0] ?? 'Usuario'}</p>
       </Link>
 
       {/* Menú de Navegación */}

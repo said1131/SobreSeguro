@@ -11,7 +11,7 @@ interface Sobre {
   saldo: number
   esAhorro: boolean
   activo: boolean
-  fechaBloqueo?: string
+  fechaBloqueo?: string | null
   tiempoBloqueoMeses?: number
 }
 

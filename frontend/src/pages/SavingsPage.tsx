@@ -13,7 +13,7 @@ interface Sobre {
   esAutomatico?: boolean
   montoAutomatico?: number
   frecuenciaAutomatica?: string
-  fechaBloqueo?: string | Date
+  fechaBloqueo?: string | Date | null
   tiempoBloqueoMeses?: number
 }
 
@@ -36,7 +36,7 @@ export function SavingsPage() {
       const result = await apiClient.sobres.obtener()
       const ahorroSobre = result?.find((s: Sobre) => s.esAhorro)
       setAhorro(ahorroSobre || null)
-      if (ahorroSobre?.porcentaje > 0) {
+      if (ahorroSobre && typeof ahorroSobre.porcentaje === 'number' && ahorroSobre.porcentaje > 0) {
         setPorcentaje(ahorroSobre.porcentaje.toString())
       }
     } catch (err) {

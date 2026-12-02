@@ -15,11 +15,7 @@ interface Sobre {
 
 export function IncomePage() {
   const [monto, setMonto] = useState('')
-  const [metodoPago, setMetodoPago] = useState('Tarjeta')
-  const [nombreTitular, setNombreTitular] = useState('')
-  const [numeroTarjeta, setNumeroTarjeta] = useState('')
-  const [fechaExp, setFechaExp] = useState('')
-  const [cvv, setCvv] = useState('')
+  const [origen, setOrigen] = useState('Sueldo')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -91,23 +87,14 @@ export function IncomePage() {
       return
     }
 
-    if (metodoPago === 'Tarjeta' && (!nombreTitular || !numeroTarjeta || !fechaExp || !cvv)) {
-      setError('Completa todos los datos de la tarjeta')
-      return
-    }
-
     try {
       setLoading(true)
       setError('')
       setSuccess('')
 
-      await apiClient.ingresos.actualizar(Number(monto))
-      setSuccess(`✓ Ingreso de $${Number(monto).toFixed(2)} registrado vía ${metodoPago}. Distribución completada.`)
+      await apiClient.ingresos.actualizar(Number(monto), origen)
+      setSuccess(`✓ Ingreso de $${Number(monto).toFixed(2)} registrado localmente como ${origen}. No se procesa ningún pago.`)
       setMonto('')
-      setNombreTitular('')
-      setNumeroTarjeta('')
-      setFechaExp('')
-      setCvv('')
       
       // Refrescar sobres para actualizar saldos
       await fetchSobres()
@@ -161,80 +148,28 @@ export function IncomePage() {
 
                 <div>
                   <label className="block text-gray-300 font-semibold mb-2">
-                    Método de pago
+                    Origen del ingreso
                   </label>
                   <div className="relative">
                     <select
-                      value={metodoPago}
-                      onChange={(e) => setMetodoPago(e.target.value)}
+                      value={origen}
+                      onChange={(e) => setOrigen(e.target.value)}
                       className="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/50"
                       disabled={loading}
                     >
-                      <option>Tarjeta</option>
+                      <option>Sueldo</option>
                       <option>Transferencia</option>
                       <option>Depósito</option>
+                      <option>Otro</option>
                     </select>
                     <CreditCard className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                   </div>
                 </div>
               </div>
 
-              {metodoPago === 'Tarjeta' && (
-                <div className="rounded-2xl border border-amber-700/50 bg-amber-900/20 p-5 space-y-4">
-                  <div className="flex items-center gap-2 text-amber-300 font-semibold">
-                    <CreditCard size={18} />
-                    Datos de la tarjeta
-                  </div>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-gray-300 text-sm mb-2">Nombre del titular</label>
-                      <input
-                        value={nombreTitular}
-                        onChange={(e) => setNombreTitular(e.target.value)}
-                        placeholder="Juan Pérez"
-                        className="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-gray-300 text-sm mb-2">Número de tarjeta</label>
-                      <input
-                        value={numeroTarjeta}
-                        onChange={(e) => {
-                         const val = e.target.value.replace(/\D/g, '').slice(0, 16)
-                          const formatted = val.match(/.{1,4}/g)?.join(' ') || val
-                          setNumeroTarjeta(formatted)
-                       }}
-                       placeholder="4242 4242 4242 4242"
-                       maxLength={19}
-                       className="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg"
-                       />
-                    </div>
-                    <div>
-                      <label className="block text-gray-300 text-sm mb-2">Fecha de expiración</label>
-                      <input
-  value={fechaExp}
-  onChange={(e) => {
-    const val = e.target.value.replace(/\D/g, '').slice(0, 4)
-    const formatted = val.length >= 3 ? val.slice(0, 2) + '/' + val.slice(2) : val
-    setFechaExp(formatted)
-  }}
-  placeholder="MM/AA"
-  maxLength={5}
-  className="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg"
-/>
-                    </div>
-                    <div>
-                      <label className="block text-gray-300 text-sm mb-2">CVV</label>
-                      <input
-                        value={cvv}
-                        onChange={(e) => setCvv(e.target.value)}
-                        placeholder="123"
-                        className="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white rounded-lg"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+              <p className="text-sm text-amber-200/80">
+                Los movimientos se guardan solo en este navegador. No se realizan cobros ni transferencias.
+              </p>
 
               <div className="flex justify-end">
                 <button

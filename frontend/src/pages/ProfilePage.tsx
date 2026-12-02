@@ -74,7 +74,7 @@ export function ProfilePage() {
           firstName: formData.firstName,
           lastName: formData.lastName,
           email: formData.email,
-          password: formData.newPassword || formData.password,
+          password: formData.newPassword || getStoredUser()?.password || '',
         })
 
         setSuccess('✓ Perfil actualizado correctamente')

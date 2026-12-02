@@ -42,7 +42,7 @@ export function RegisterPage() {
         setError(result.mensaje || 'Error en el registro')
       }
     } catch (err) {
-      setError('No se pudo conectar con el servidor.')
+      setError(err instanceof Error ? err.message : 'No se pudo completar el registro.')
     } finally {
       setLoading(false)
     }

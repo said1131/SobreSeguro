@@ -22,7 +22,7 @@ export function RecuperarPage() {
       const result = await apiClient.auth.solicitarRecuperacion(email)
       
       if (result.codigo) {
-        setSuccess('Código enviado. Verifica tu email.')
+        setSuccess(`Código local: ${result.codigo}. No se envió ningún correo.`)
         setTimeout(() => {
           navigate('/cambiar-contrasena', { state: { email, codigo: result.codigo } })
         }, 2000)
@@ -30,7 +30,7 @@ export function RecuperarPage() {
         setError(result.mensaje || 'Error al solicitar recuperación')
       }
     } catch (err) {
-      setError('No se pudo conectar con el servidor.')
+      setError(err instanceof Error ? err.message : 'No se pudo solicitar la recuperación.')
     } finally {
       setLoading(false)
     }

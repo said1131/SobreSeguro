@@ -10,6 +10,7 @@ export function CambiarContraseñaPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [email, setEmail] = useState(location.state?.email || '')
+  const [codigo, setCodigo] = useState(location.state?.codigo || '')
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -18,14 +19,14 @@ export function CambiarContraseñaPage() {
     setSuccess('')
 
     const formData = new FormData(event.currentTarget)
-    const codigo = String(formData.get('codigo') ?? '')
+    const codigoFormulario = String(formData.get('codigo') ?? '')
     const nuevaContrasena = String(formData.get('nuevaContrasena') ?? '')
     const confirmPassword = String(formData.get('confirmPassword') ?? '')
 
     try {
       const result = await apiClient.auth.cambiarContrasena({
         email,
-        codigo,
+        codigo: codigoFormulario,
         nuevaContrasena,
         confirmPassword,
       })
@@ -39,7 +40,7 @@ export function CambiarContraseñaPage() {
         setError(result.mensaje || 'Error al cambiar contraseña')
       }
     } catch (err) {
-      setError('No se pudo conectar con el servidor.')
+      setError(err instanceof Error ? err.message : 'No se pudo cambiar la contraseña.')
     } finally {
       setLoading(false)
     }
@@ -101,15 +102,17 @@ export function CambiarContraseñaPage() {
                 Código de Verificación (6 dígitos)
               </label>
               <input
-                type="text"
-                name="codigo"
-                placeholder="000000"
-                maxLength={6}
-                required
-                disabled={loading}
-                className="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/50 disabled:opacity-50 text-center text-2xl tracking-widest"
+              type="text"
+              name="codigo"
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value)}
+              placeholder="000000"
+              maxLength={6}
+              required
+              disabled={loading}
+              className="w-full px-4 py-3 bg-gray-700 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/50 disabled:opacity-50 text-center text-2xl tracking-widest"
               />
-              <p className="text-gray-400 text-sm mt-2">Revisa tu email para obtener el código</p>
+              <p className="text-gray-400 text-sm mt-2">El código se genera y se guarda localmente; no se envía por correo.</p>
             </div>
 
             {/* Nueva Contraseña */}

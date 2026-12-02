@@ -22,7 +22,9 @@
     "¿Bloqueaste un sobre de ahorro? Excelente. Mantén tus manos lejos de ahí. 🔒🐷",
     "¡Ssssshh! Escucho cómo tus ahorros van creciendo. Suena a éxito. 💸",
     "Ahorrar es como ir al gym: da flojera al principio, pero luego te gusta ver los resultados. 💪",
-    "Si sigues así, pronto el millonario de la familia vas a ser tú. 😎"
+    "Si sigues así, pronto el millonario de la familia vas a ser tú. 😎",
+    "Si quieres, puedo contarte un chiste de cerditos... pero primero, ¡ahorra! 🐖",
+    "Recuerda: cada vez que ahorras, un cerdito sonríe. ¡Oink! 🐷"
   ]
 
   export function AppLayout({ title, children }: AppLayoutProps) {
@@ -157,7 +159,7 @@
               >
                 <img src={cerdito} alt="Cerdito" className="w-24 h-24 object-contain filter drop-shadow-[0_4px_6px_rgba(245,158,11,0.2)]" />
               </button>
-              <span className="text-[10px] text-amber-400/80 font-bold mt-1 tracking-wider uppercase animate-pulse">¡Tócame! 🐷</span>
+              <span className="text-[10px] text-amber-400/80 font-bold mt-1 tracking-wider uppercase animate-pulse">¡Hazme click! 🐷</span>
             </div>
           </nav>
 
